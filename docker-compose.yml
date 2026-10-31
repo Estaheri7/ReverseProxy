@@ -1,0 +1,27 @@
+services:
+  proxy:
+    image: golang:1.25-alpine
+    working_dir: /app
+    volumes:
+      - ./:/app:ro
+    command: ["go", "run", "."]
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Export JWT_SECRET before running Docker Compose}
+      BACKEND_URL: http://legacy:8080
+    ports:
+      - "80:80"
+    depends_on:
+      - legacy
+    networks:
+      - public
+      - private
+
+  legacy:
+    image: ghcr.io/mccutchen/go-httpbin:2.26.0
+    networks:
+      - private
+
+networks:
+  public:
+  private:
+    internal: true
